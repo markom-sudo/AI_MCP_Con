@@ -1,0 +1,11 @@
+﻿{
+  "project": "C:\\Windows",
+  "actions": [
+    {
+      "tool": "project_open",
+      "arguments": {
+        "path": "C:\\Windows"
+      }
+    }
+  ]
+}
