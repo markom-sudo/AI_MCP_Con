@@ -1,0 +1,27 @@
+{
+  "application": {
+    "name": "Gemini-JSON-MCP",
+    "version": "0.1.0"
+  },
+  "concat": {
+    "executable": "C:\\Program Files\\Concat\\concat.exe",
+    "arguments": ["--mcp", "headless"],
+    "environment": {
+      "CONCAT_MCP_ROOTS": "D:\\Concat-AI;D:\\Download"
+    },
+    "working_directory": "D:\\Concat-AI"
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8765
+  },
+  "security": {
+    "require_confirmation": true,
+    "allow_delete": false,
+    "allow_export_overwrite": false,
+    "allowed_paths": [
+      "D:\\Concat-AI",
+      "D:\\Download"
+    ]
+  }
+}

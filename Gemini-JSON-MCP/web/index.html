@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini-JSON-MCP</title>
+
+<style>
+:root {
+    --bg: #101218;
+    --panel: #191d27;
+    --panel2: #202532;
+    --border: #2c3241;
+    --text: #e8eaf0;
+    --muted: #9299aa;
+    --accent: #8b7cff;
+    --green: #45d6a0;
+    --red: #ff667a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    min-height: 100vh;
+}
+
+.sidebar {
+    background: #151821;
+    border-right: 1px solid var(--border);
+    padding: 25px 16px;
+}
+
+.brand {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+.version {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 40px;
+}
+
+.nav-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin: 25px 10px 12px;
+}
+
+.nav-item {
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+    padding: 12px;
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.nav-item:hover {
+    background: #222735;
+    color: white;
+}
+
+.nav-item.active {
+    background: #292642;
+    color: white;
+    border-left: 3px solid var(--accent);
+}
+
+.sidebar-footer {
+    position: absolute;
+    bottom: 20px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.main {
+    padding: 30px;
+    max-width: 1500px;
+    width: 100%;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 23px;
+    margin: 0 0 7px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: #777;
+    border-radius: 50%;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 19px;
+}
+
+.card-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.card-value {
+    font-size: 21px;
+    font-weight: 650;
+}
+
+.card-detail {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
+    gap: 17px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    overflow: hidden;
+    margin-bottom: 17px;
+}
+
+.panel-header {
+    padding: 17px 19px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-title {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.panel-body {
+    padding: 18px;
+}
+
+textarea {
+    width: 100%;
+    height: 390px;
+    resize: vertical;
+    background: #10131b;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #c9c5ff;
+    padding: 17px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: var(--accent);
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 11px 18px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: var(--accent);
+    color: white;
+}
+
+.secondary {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.execute {
+    background: #167c5a;
+    color: white;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-row span:first-child {
+    color: var(--muted);
+}
+
+.empty {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 30px 10px;
+}
+
+.log {
+    background: #0b1018;
+    border: 1px solid #293448;
+    border-radius: 9px;
+    padding: 14px;
+    color: #b8c4d8;
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.9;
+    min-height: 160px;
+    max-height: 360px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.execution-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: #252b36;
+    color: #aeb8c8;
+}
+
+.execution-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #929aaa;
+}
+
+.execution-status.executing {
+    color: #72b7ff;
+    background: #172b43;
+}
+
+.execution-status.executing .execution-dot {
+    background: #72b7ff;
+    animation: executionPulse 1s infinite;
+}
+
+.execution-status.success {
+    color: #45d6a0;
+    background: #15352d;
+}
+
+.execution-status.success .execution-dot {
+    background: #45d6a0;
+}
+
+.execution-status.failed {
+    color: #ff667a;
+    background: #3b2028;
+}
+
+.execution-status.failed .execution-dot {
+    background: #ff667a;
+}
+
+@keyframes executionPulse {
+    50% { opacity: 0.25; }
+}
+.log-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.log-stat {
+    background: #101722;
+    border: 1px solid #293448;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.log-stat span {
+    color: #8995a9;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.log-stat strong {
+    color: #dce5f3;
+    font-size: 20px;
+    font-family: Consolas, monospace;
+}
+
+.log-stat.success strong { color: #45d6a0; }
+.log-stat.warning strong { color: #f5c451; }
+.log-stat.error strong { color: #ff667a; }
+
+@media (max-width: 600px) {
+    .log-stats { grid-template-columns: repeat(2, 1fr); }
+}
+.log .log-success { color: #45d6a0; }
+.log .log-info { color: #72b7ff; }
+.log .log-warning { color: #f5c451; }
+.log .log-error { color: #ff667a; }
+
+.green {
+    color: var(--green);
+}
+
+@media(max-width: 900px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .main {
+        padding: 18px;
+    }
+}
+
+/* ===== UI UPGRADE ===== */
+.page-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:10px 0 24px;
+}
+.page-heading h2 {font-size:23px;margin:0 0 7px;color:#f1f2f7}
+.page-heading p {font-size:13px;color:#9298aa;margin:0}
+.stats-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+    margin-bottom:20px;
+}
+.stat-card,.ui-panel {
+    background:#171b27;
+    border:1px solid #292f40;
+    border-radius:12px;
+}
+.stat-card {padding:20px}
+.stat-card span {display:block;font-size:10px;letter-spacing:1px;color:#9298aa}
+.stat-card strong {display:block;font-size:27px;margin-top:10px;color:#f4f5fa}
+.good-text {color:#4bd69a!important}
+.bad-text {color:#ff7777!important}
+.ui-panel {padding:20px;margin-bottom:18px}
+.toolbar {display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.ui-input {
+    background:#10141e;
+    color:#e8eaf2;
+    border:1px solid #343b4e;
+    border-radius:7px;
+    padding:11px 13px;
+    min-width:180px;
+    outline:none;
+}
+.ui-input:focus {border-color:#8174ed}
+.primary-action,.small-action {
+    background:#6256c9;color:white;border:0;border-radius:7px;
+    padding:10px 16px;cursor:pointer;font-weight:600;
+}
+.small-action {padding:7px 11px;font-size:10px}
+.table-wrap {overflow-x:auto}
+.data-table {width:100%;border-collapse:collapse;min-width:750px}
+.data-table th {
+    text-align:left;font-size:10px;letter-spacing:.8px;
+    color:#858da2;padding:13px;border-bottom:1px solid #303647;
+}
+.data-table td {padding:14px 13px;border-bottom:1px solid #272d3c;font-size:12px;color:#dce0ea}
+.data-table td small {display:block;color:#858da2;margin-top:5px}
+.status-badge {font-size:10px;font-weight:700}
+.status-badge.success {color:#4bd69a}
+.status-badge.failed {color:#ff7777}
+.detail-box,.schema-box {
+    margin-top:18px;background:#10141e;border:1px solid #303647;
+    padding:16px;border-radius:9px;overflow:auto;
+}
+.detail-box h3,.tool-detail h3 {margin-top:0}
+.detail-box pre,.schema-box {white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:1.7;color:#c9d1e2}
+.config-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.config-card h3 {margin:0 0 6px;font-size:16px}
+.config-card>p {font-size:12px;color:#9298aa;margin-bottom:18px}
+.config-row {
+    display:flex;justify-content:space-between;gap:15px;
+    padding:12px 0;border-top:1px solid #2b3140;font-size:12px;
+}
+.config-row span {color:#9298aa;text-transform:capitalize}
+.config-row strong {color:#e7e9f1;text-align:right;overflow-wrap:anywhere}
+.notice-box {padding:17px;background:#22213a;border:1px solid #45416e;border-radius:9px;margin-top:16px}
+.notice-box p {font-size:12px;color:#b8b6ce;margin-bottom:0}
+.tool-layout {display:grid;grid-template-columns:minmax(220px, .8fr) minmax(300px, 1.5fr);gap:18px}
+.tool-list {display:flex;flex-direction:column;gap:7px;max-height:650px;overflow:auto}
+.tool-item {
+    text-align:left;background:#10141e;border:1px solid #2c3343;
+    color:#e4e7f0;border-radius:8px;padding:12px;cursor:pointer;
+}
+.tool-item strong {display:block;font-size:12px}
+.tool-item span {display:block;font-size:10px;color:#9298aa;margin-top:5px}
+.tool-item:hover,.tool-item.selected {border-color:#7669df;background:#22213a}
+.tool-detail {background:#10141e;border:1px solid #2c3343;border-radius:10px;padding:20px;min-width:0}
+.tool-detail-head h2 {font-size:19px;margin:12px 0}
+.tool-detail-head p {font-size:12px;color:#aeb4c4;line-height:1.7}
+.category-tag {font-size:10px;color:#b9b0ff;background:#302b57;padding:5px 9px;border-radius:5px}
+.loading-state,.empty-state {padding:35px;text-align:center;color:#9298aa;font-size:13px}
+@media(max-width:850px) {
+    .stats-grid,.config-grid {grid-template-columns:1fr}
+    .tool-layout {grid-template-columns:1fr}
+}
+
+/* MCP Tool Documentation */
+.parameter-list {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin:15px 0 25px;
+}
+
+.parameter-card {
+    background:#171d29;
+    border:1px solid #30394c;
+    border-radius:9px;
+    padding:13px;
+}
+
+.parameter-heading {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:9px;
+}
+
+.parameter-heading strong {
+    color:#f0f1fa;
+    font-size:13px;
+}
+
+.parameter-type {
+    color:#a99eff;
+    background:#302b50;
+    padding:3px 7px;
+    border-radius:4px;
+    font-size:10px;
+}
+
+.parameter-required {
+    font-size:9px;
+    font-weight:700;
+    padding:3px 7px;
+    border-radius:4px;
+}
+
+.parameter-required.required {
+    color:#ffb4a9;
+    background:#492a30;
+}
+
+.parameter-required.optional {
+    color:#91c9ff;
+    background:#20394d;
+}
+
+.parameter-card p {
+    color:#aeb7c9;
+    font-size:11px;
+    line-height:1.6;
+    margin:10px 0 0;
+}
+
+.parameter-constraints {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:9px;
+}
+
+.parameter-constraints span {
+    font-size:10px;
+    color:#b9c4d9;
+    background:#252d3d;
+    padding:4px 7px;
+    border-radius:4px;
+}
+
+.parameter-summary {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:9px;
+    margin:20px 0;
+}
+
+.parameter-summary div {
+    background:#191f2c;
+    border:1px solid #30394c;
+    border-radius:8px;
+    padding:12px;
+}
+
+.parameter-summary strong,
+.parameter-summary span {
+    display:block;
+}
+
+.parameter-summary strong {
+    font-size:20px;
+    color:#e5e1ff;
+}
+
+.parameter-summary span {
+    color:#929caf;
+    font-size:10px;
+    margin-top:4px;
+}
+
+.operation-badge {
+    display:inline-block;
+    margin-top:8px;
+    padding:6px 9px;
+    border-radius:5px;
+    font-size:9px;
+    font-weight:700;
+}
+
+.operation-badge.modifying {
+    color:#ffc28e;
+    background:#493323;
+}
+
+.operation-badge.readonly {
+    color:#8de2bd;
+    background:#1c4037;
+}
+
+
+/* ===== V0.4.0 EXECUTION PROGRESS ===== */
+.progress-panel {
+    background: #191d27;
+    border: 1px solid #2c3241;
+    border-radius: 11px;
+    padding: 18px;
+    margin-bottom: 17px;
+}
+.progress-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+}
+.progress-percent {
+    color:#72b7ff;
+    font:800 25px Consolas,monospace;
+}
+.progress-track {
+    height:11px;
+    background:#0b1018;
+    border-radius:20px;
+    overflow:hidden;
+}
+.progress-fill {
+    width:0%;
+    height:100%;
+    background:linear-gradient(90deg,#477dff,#45d6a0);
+    transition:width .3s ease;
+}
+.progress-meta {
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:12px;
+    color:#9299aa;
+    font-size:11px;
+}
+.progress-current {
+    margin-top:14px;
+    padding:11px;
+    background:#101722;
+    border-radius:7px;
+    color:#72b7ff;
+    font:11px Consolas,monospace;
+    overflow-wrap:anywhere;
+}
+.action-tracker {
+    display:grid;
+    gap:7px;
+    margin-top:12px;
+}
+.action-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:10px;
+    background:#101722;
+    border:1px solid #293448;
+    border-radius:7px;
+    font-size:11px;
+}
+.action-name {color:#cbd5e5;overflow-wrap:anywhere}
+.action-state {font-size:9px;font-weight:800}
+.action-state.pending {color:#9299aa}
+.action-state.running {color:#72b7ff}
+.action-state.success {color:#45d6a0}
+.action-state.failed {color:#ff667a}
+
+.toast-container {
+    position:fixed;
+    right:22px;
+    bottom:22px;
+    z-index:9999;
+    display:grid;
+    gap:8px;
+}
+.toast-message {
+    background:#202b3a;
+    border:1px solid #42536b;
+    color:#e5edf8;
+    padding:12px 16px;
+    border-radius:8px;
+    font-size:12px;
+    box-shadow:0 8px 30px #0008;
+}
+.toast-message.success {border-color:#45d6a0}
+.toast-message.error {border-color:#ff667a}
+
+/* CUSTOM TOOLTIP */
+[data-tooltip] {
+    position: relative;
+}
+
+[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 5px);
+    background: #252c3a;
+    color: #e7edf7;
+    border: 1px solid #46536a;
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 99999;
+    transition: opacity .18s ease, transform .18s ease;
+}
+
+[data-tooltip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+
+/* CUSTOM FLOATING TOOLTIP */
+.custom-tooltip {
+    position: fixed;
+    z-index: 999999;
+    background: #252c3a;
+    color: #e7edf7;
+    border: 1px solid #53627b;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+    box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(5px);
+    transition: opacity .15s ease, transform .15s ease;
+    white-space: nowrap;
+}
+
+.custom-tooltip.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+
+/* ===== V0.4.1 ACTION DETAIL & RESULT VIEWER ===== */
+.action-row.action-row-click { cursor: pointer; }
+.action-row.action-row-click:hover { border-color: #3d4a63; }
+.action-row.action-row-click:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.action-item.open > .action-row { border-color: #4a5a7a; }
+.action-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.action-state::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.action-state.running::before { animation: executionPulse 1s infinite; }
+.action-state.unknown { color: #9299aa; }
+.detail-toggle {
+    padding: 4px 9px;
+    font-size: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+}
+.detail-toggle:hover { border-color: var(--accent); }
+.action-detail {
+    margin: 4px 0 6px;
+    padding: 12px;
+    background: #0d121b;
+    border: 1px solid #293448;
+    border-radius: 7px;
+    font-size: 11px;
+}
+.action-detail[hidden] { display: none; }
+.detail-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.detail-meta-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.detail-meta-cell span { color: #8995a9; font-size: 9px; letter-spacing: .8px; }
+.detail-meta-cell strong { color: #dce5f3; font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.detail-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0 6px;
+    color: #9fb0c9;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .8px;
+}
+.detail-section-head.error { color: #ff667a; }
+.detail-block-label { color: #8995a9; font-size: 10px; margin: 8px 0 4px; }
+.result-scroll {
+    margin: 0;
+    max-height: 280px;
+    overflow: auto;
+    padding: 11px 12px;
+    background: #090d14;
+    border: 1px solid #293448;
+    border-radius: 6px;
+    color: #c9d6ea;
+    font: 11px/1.65 Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.result-error { color: #ffb4bd; background: #2a1820; border-color: #5a2b37; }
+.detail-note { color: #8995a9; font-size: 11px; padding: 6px 0; }
+.copy-result-btn { padding: 4px 9px; font-size: 9px; }
+details.raw-record { margin-top: 14px; }
+details.raw-record summary { cursor: pointer; color: #9fb0c9; font-size: 10px; font-weight: 700; margin-bottom: 8px; }
+</style>
+</head>
+
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">GEMINI<span>-JSON</span></div>
+        <div class="version">MCP BRIDGE · VERSION 0.4.0</div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <div class="nav-item active" data-page="dashboard">Dashboard</div>
+        <div class="nav-item" data-page="editor">JSON Editor</div>
+        <div class="nav-item" data-page="history">Execution History</div>
+
+        <div class="nav-label">SYSTEM</div>
+        <div class="nav-item" data-page="configuration">Configuration</div>
+        <div class="nav-item" data-page="tools">MCP Tools</div>
+
+        <div class="sidebar-footer">
+            LOCAL ENVIRONMENT<br>
+            127.0.0.1:8010
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1>Dashboard</h1>
+                <div class="subtitle">
+                    Gemini Web → Python Agent → Concat MCP
+                </div>
+            </div>
+
+            <div class="status">
+                <div class="dot"></div>
+                <span>Checking connection...</span>
+            </div>
+        </header>
+
+        <div id="secondaryPage" style="display:none"></div>
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="card-label">MCP CONNECTION</div>
+                <div class="card-value">—</div>
+                <div class="card-detail">Concat Headless Engine</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">AVAILABLE TOOLS</div>
+                <div class="card-value">50</div>
+                <div class="card-detail">Concat MCP Tools</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">SECURITY</div>
+                <div class="card-value green">Protected</div>
+                <div class="card-detail">Validation & confirmation enabled</div>
+            </div>
+
+        </section>
+
+        <section class="workspace">
+
+            <div>
+                <div class="panel">
+
+                    <div class="panel-header">
+                        <div class="panel-title">JSON PLAN EDITOR</div>
+                        <div class="subtitle">Paste Gemini output here</div>
+                    </div>
+
+                    <div class="panel-body">
+
+                        <textarea id="jsonEditor"
+placeholder='{
+  "project": "D:\\\\Concat-AI\\\\Test-Project",
+  "actions": [
+    {
+      "tool": "project_open",
+      "arguments": {
+        "path": "D:\\\\Concat-AI\\\\Test-Project"
+      }
+    }
+  ]
+}'></textarea>
+
+                        <div class="button-row">
+                            <button class="secondary" id="formatBtn">
+                                Format JSON
+                            </button>
+
+                            <button class="primary" id="validateBtn" disabled>
+                                Validate JSON
+                            </button>
+
+                            <button class="secondary" id="previewBtn">
+                                Preview Plan
+                            </button>
+
+                            <button class="execute" id="executeBtn" disabled>
+                                Execute Plan
+                            </button>
+
+                            <button class="secondary" id="clearBtn">
+                                Clear
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="progress-panel" id="progressPanel">
+                    <div class="progress-top">
+                        <div class="panel-title">EXECUTION PROGRESS</div>
+                        <div class="progress-percent" id="progressPercent">0%</div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span id="progressCount">0 / 0 actions</span>
+                        <span id="progressTimer">00:00</span>
+                        <span id="progressState">IDLE</span>
+                    </div>
+                    <div class="progress-current" id="progressCurrent">
+                        Menunggu eksekusi...
+                    </div>
+                    <div class="action-tracker" id="actionTracker"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">EXECUTION LOG</div>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <div class="execution-status idle" id="executionStatus">
+                                <span class="execution-dot"></span>
+                                <span id="executionStatusText">IDLE</span>
+                            </div>
+                            <div class="subtitle">Latest activity</div>
+                            <button class="secondary" id="clearLogBtn"
+                                style="padding:6px 10px;font-size:10px;">
+                                CLEAR LOG
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel-body">
+
+                        <div class="log-stats">
+                            <div class="log-stat">
+                                <span>TOTAL</span>
+                                <strong id="logTotal">0</strong>
+                            </div>
+                            <div class="log-stat success">
+                                <span>SUCCESS</span>
+                                <strong id="logSuccess">0</strong>
+                            </div>
+                            <div class="log-stat warning">
+                                <span>WARNING</span>
+                                <strong id="logWarning">0</strong>
+                            </div>
+                            <div class="log-stat error">
+                                <span>ERROR</span>
+                                <strong id="logError">0</strong>
+                            </div>
+                        </div>
+
+                        <div class="log" id="executionLog">
+System initialized.
+Waiting for backend connection...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">PROJECT INFORMATION</div>
+                    </div>
+
+                    <div class="panel-body">
+
+                        <div class="info-row">
+                            <span>Project</span>
+                            <span>Not connected</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Resolution</span>
+                            <span>—</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Frame Rate</span>
+                            <span>—</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Timeline</span>
+                            <span>—</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">AUTO SAVE</div>
+                        <span class="green" id="autosaveStatus">Checking...</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="info-row">
+                            <span>Automatic Saving</span>
+                            <span class="green" id="autosaveEnabled">Enabled</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Interval</span>
+                            <span>5 minutes</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Active Project</span>
+                            <span id="autosaveProject">None</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Project Status</span>
+                            <span id="autosaveDirty">No changes</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Last Saved</span>
+                            <span id="autosaveLast">Not yet saved</span>
+                        </div>
+                        <button class="secondary" id="saveNowBtn"
+                            style="width:100%;margin-top:15px">
+                            SAVE NOW
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">VALIDATION RESULT</div>
+                    </div>
+
+                    <div class="panel-body">
+                        <div class="empty" id="validationResult">
+                            No JSON plan submitted.<br>
+                            Paste a plan and validate it.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">SECURITY POLICY</div>
+                    </div>
+
+                    <div class="panel-body">
+
+                        <div class="info-row">
+                            <span>Confirmation</span>
+                            <span class="green">Enabled</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Delete</span>
+                            <span>Disabled</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Export Overwrite</span>
+                            <span>Disabled</span>
+                        </div>
+
+                        <div class="info-row">
+                            <span>Host Access</span>
+                            <span>Local Only</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+const editor = document.getElementById("jsonEditor");
+const validateBtn = document.getElementById("validateBtn");
+const executeBtn = document.getElementById("executeBtn");
+const clearBtn = document.getElementById("clearBtn");
+
+const validationResult = document.getElementById("validationResult");
+const executionLog = document.getElementById("executionLog");
+
+let validatedPlan = null;
+let isValid = false;
+let lastConnectionState = null;
+
+const clearLogBtn = document.getElementById("clearLogBtn");
+
+clearLogBtn.addEventListener("click", () => {
+    const confirmed = window.confirm(
+        "Clear semua aktivitas pada Execution Log?"
+    );
+
+    if (!confirmed) return;
+
+    executionLog.replaceChildren();
+    updateLogStats();
+
+    log("Execution log cleared.", "INFO");
+});
+function updateLogStats() {
+    const entries = executionLog.children;
+
+    document.getElementById("logTotal").textContent =
+        entries.length;
+
+    document.getElementById("logSuccess").textContent =
+        executionLog.querySelectorAll(".log-success").length;
+
+    document.getElementById("logWarning").textContent =
+        executionLog.querySelectorAll(".log-warning").length;
+
+    document.getElementById("logError").textContent =
+        executionLog.querySelectorAll(".log-error").length;
+}
+function log(message, type = "INFO") {
+    const text = String(message);
+    const upper = text.toUpperCase();
+
+    if (/ERROR|FAILED|FAILURE|REJECTED/.test(upper)) {
+        type = "ERROR";
+    } else if (/WARNING|WARN/.test(upper)) {
+        type = "WARNING";
+    } else if (/SUCCESS|CONNECTED|COMPLETED|SAVED/.test(upper)) {
+        type = "SUCCESS";
+    }
+
+    const timestamp = new Date().toLocaleTimeString();
+    const entry = document.createElement("div");
+
+    const category = type.toLowerCase();
+    entry.className = "log-" + category;
+    entry.textContent =
+        "[" + timestamp + "] [" + type + "] " + text;
+
+    executionLog.insertBefore(entry, executionLog.firstChild);
+
+    while (executionLog.children.length > 200) {
+        executionLog.removeChild(executionLog.lastChild);
+    }
+
+    executionLog.scrollTop = 0;
+    updateLogStats();
+}
+
+function resetValidation() {
+    validatedPlan = null;
+    isValid = false;
+    executeBtn.disabled = true;
+}
+
+async function checkStatus() {
+    try {
+        const response = await fetch("/api/status");
+        const data = await response.json();
+
+        const statusBox = document.querySelector(".status");
+        const dot = statusBox.querySelector(".dot");
+        const label = statusBox.querySelector("span");
+
+        if (data.connected) {
+            dot.style.background = "#45d6a0";
+            label.textContent = "Concat Connected";
+            document.querySelector(".cards .card:nth-child(1) .card-value").textContent = "Online";
+            document.querySelector(".cards .card:nth-child(2) .card-value").textContent = data.tools;
+            validateBtn.disabled = false;
+            if (lastConnectionState !== true) {
+                log("Concat MCP connected. " + data.tools + " tools available.");
+            }
+            lastConnectionState = true;
+        } else {
+            dot.style.background = "#ff667a";
+            label.textContent = "Disconnected";
+            validateBtn.disabled = true;
+        }
+    } catch (error) {
+        const label = document.querySelector(".status span");
+        label.textContent = "Backend Offline";
+        validateBtn.disabled = true;
+        log("Backend connection failed.");
+    }
+}
+
+const formatBtn = document.getElementById("formatBtn");
+const previewBtn = document.getElementById("previewBtn");
+
+formatBtn.addEventListener("click", () => {
+    try {
+        const parsed = JSON.parse(editor.value);
+
+        editor.value = JSON.stringify(parsed, null, 2);
+        resetValidation();
+
+        validationResult.textContent =
+            "JSON FORMATTED SUCCESSFULLY\n\nReady for validation.";
+
+        log("JSON formatted successfully.");
+    } catch (error) {
+        validationResult.textContent =
+            "JSON FORMAT ERROR\n\n" + error.message;
+
+        log("JSON formatting failed.");
+    }
+});
+
+previewBtn.addEventListener("click", () => {
+    try {
+        const plan = JSON.parse(editor.value);
+
+        if (!Array.isArray(plan.actions)) {
+            throw new Error("Plan must contain an actions array.");
+        }
+
+        const actionSummary = plan.actions.map((action, index) =>
+            `${index + 1}. ${action.tool || "Unknown tool"}`
+        ).join("\n");
+
+        validationResult.textContent =
+            "EDITING PLAN PREVIEW\n\n" +
+            "Project: " + (plan.project || "Not specified") + "\n" +
+            "Total Actions: " + plan.actions.length + "\n\n" +
+            "ACTION LIST\n" +
+            actionSummary +
+            "\n\nPreview only. Validate before execution.";
+
+        log("Editing plan preview generated.");
+    } catch (error) {
+        validationResult.textContent =
+            "PREVIEW ERROR\n\n" + error.message;
+
+        log("Plan preview failed.");
+    }
+});
+validateBtn.addEventListener("click", async () => {
+    resetValidation();
+
+    let plan;
+
+    try {
+        plan = JSON.parse(editor.value);
+    } catch (error) {
+        validationResult.textContent = "JSON Syntax Error:\n" + error.message;
+        log("JSON parsing failed.");
+        return;
+    }
+
+    validateBtn.disabled = true;
+    validationResult.textContent = "Validating JSON plan...";
+
+    try {
+        const response = await fetch("/api/validate", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({plan})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Validation request failed");
+        }
+
+        if (data.valid) {
+            validatedPlan = plan;
+            isValid = true;
+            executeBtn.disabled = false;
+
+            validationResult.textContent =
+                "VALIDATION SUCCESS\n\n" +
+                "Actions: " + data.actions +
+                "\nAll tools and arguments are valid.";
+
+            log("Validation successful. " + data.actions + " actions.");
+        } else {
+            validationResult.textContent =
+                "VALIDATION FAILED\n\n" +
+                data.errors.join("\n");
+
+            log("Validation rejected.");
+        }
+
+    } catch (error) {
+        validationResult.textContent = "ERROR:\n" + error.message;
+        log("Validation error: " + error.message);
+    } finally {
+        validateBtn.disabled = false;
+    }
+});
+
+function setExecutionStatus(state) {
+    const status = document.getElementById("executionStatus");
+    const label = document.getElementById("executionStatusText");
+
+    if (!status || !label) return;
+
+    const labels = {
+        idle: "IDLE",
+        executing: "EXECUTING",
+        success: "SUCCESS",
+        failed: "FAILED"
+    };
+
+    status.className = "execution-status " + state;
+    label.textContent = labels[state] || "IDLE";
+}
+executeBtn.addEventListener("click", async () => {
+    if (!validatedPlan || !isValid) return;
+
+    const confirmed = window.confirm(
+        "Jalankan " + validatedPlan.actions.length +
+        " tindakan di Concat?\n\nPastikan project yang benar sudah ditargetkan."
+    );
+
+    if (!confirmed) return;
+
+    executeBtn.disabled = true;
+    validateBtn.disabled = true;
+
+    setExecutionStatus("executing");
+    log("Execution started...");
+    showToast("Eksekusi dimulai", "success");
+
+    try {
+        await pollExecutionProgress();
+
+        const response = await fetch("/api/execute", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                plan: validatedPlan,
+                confirmed: true
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : JSON.stringify(data.detail)
+            );
+        }
+
+        await pollExecutionProgress();
+
+        if (data.progress) {
+            renderExecutionProgress(data.progress);
+        }
+
+        validationResult.textContent =
+            "EXECUTION SUCCESS\n\nCompleted actions: " + data.actions;
+
+        setExecutionStatus("success");
+        showToast("Semua tindakan berhasil dijalankan", "success");
+        log("Execution successful. " + data.actions + " actions completed.");
+
+        validatedPlan = null;
+        isValid = false;
+
+    } catch (error) {
+        await pollExecutionProgress().catch(() => {});
+
+        validationResult.textContent =
+            "EXECUTION FAILED\n\n" + error.message;
+
+        setExecutionStatus("failed");
+        showToast("Eksekusi gagal: " + error.message, "error");
+        log("Execution failed: " + error.message);
+
+    } finally {
+        executeBtn.disabled = true;
+        validateBtn.disabled = false;
+    }
+});editor.addEventListener("input", resetValidation);
+
+clearBtn.addEventListener("click", () => {
+    editor.value = "";
+    resetValidation();
+
+    validationResult.textContent =
+        "No JSON plan submitted.\nPaste a plan and validate it.";
+
+    log("Editor cleared.");
+});
+
+async function checkAutoSave() {
+    try {
+        const response = await fetch("/api/autosave");
+        const data = await response.json();
+
+        document.getElementById("autosaveStatus").textContent =
+            data.last_error ? "Save Error" : "Active";
+
+        document.getElementById("autosaveEnabled").textContent =
+            data.enabled ? "Enabled" : "Disabled";
+
+        document.getElementById("autosaveProject").textContent =
+            data.project ? data.project.split("\\").pop() : "None";
+
+        document.getElementById("autosaveDirty").textContent =
+            data.dirty ? "Modified" : "Saved";
+
+        document.getElementById("autosaveLast").textContent =
+            data.last_saved_at
+                ? new Date(data.last_saved_at).toLocaleString()
+                : "Not yet saved";
+
+    } catch (error) {
+        document.getElementById("autosaveStatus").textContent =
+            "Unavailable";
+    }
+}
+
+document.getElementById("saveNowBtn").addEventListener("click", async () => {
+    const button = document.getElementById("saveNowBtn");
+    button.disabled = true;
+    button.textContent = "SAVING...";
+
+    try {
+        const response = await fetch("/api/autosave", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Save failed");
+        }
+
+        log(data.saved ? "Project saved successfully." : data.reason);
+        await checkAutoSave();
+
+    } catch (error) {
+        log("Save error: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "SAVE NOW";
+    }
+});
+
+const navItems = document.querySelectorAll(".nav-item[data-page]");
+const secondaryPage = document.getElementById("secondaryPage");
+const pageCards = document.querySelector(".cards");
+const pageWorkspace = document.querySelector(".workspace");
+const workspaceLeft = pageWorkspace.children[0];
+const workspaceRight = pageWorkspace.children[1];
+const pageTitle = document.querySelector(".header h1");
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function pageShell(title, subtitle, content) {
+    pageTitle.textContent = title;
+
+    pageCards.style.display = "none";
+    pageWorkspace.style.display = "none";
+    secondaryPage.style.display = "block";
+
+    secondaryPage.innerHTML = `
+        <div class="page-heading">
+            <div>
+                <h2>${escapeHTML(title)}</h2>
+                <p>${escapeHTML(subtitle)}</p>
+            </div>
+        </div>
+        ${content}
+    `;
+}
+
+function statusBadge(status) {
+    const success = String(status).toLowerCase() === "success";
+
+    return `<span class="status-badge ${success ? "success" : "failed"}">
+        ${success ? "● Success" : "● Failed"}
+    </span>`;
+}
+
+async function renderHistory() {
+    pageShell("Execution History", "Monitor all editing activities and MCP executions.",
+        `<div class="loading-state">Loading execution history...</div>`);
+
+    try {
+        const response = await fetch("/api/history");
+        if (!response.ok) throw new Error("Unable to load history.");
+
+        const data = await response.json();
+        const records = Array.isArray(data.history) ? data.history : [];
+
+        const successful = records.filter(r => r.status === "success").length;
+        const failed = records.filter(r => r.status !== "success").length;
+
+        const rows = records.map((r, index) => {
+            const isAuto = r.type === "autosave";
+            const activity = isAuto ? "Automatic Save" :
+                historyActions(r).map(x => x.tool).join(", ") || "JSON Execution";
+
+            const date = r.saved_at || r.started_at || "-";
+            const duration = r.started_at && r.finished_at
+                ? Math.max(0, new Date(r.finished_at) - new Date(r.started_at)) + " ms"
+                : "-";
+
+            return `
+                <tr data-status="${escapeHTML(r.status || "unknown")}"
+                    data-search="${escapeHTML((activity + " " + (r.project || "")).toLowerCase())}">
+                    <td>${escapeHTML(new Date(date).toLocaleString())}</td>
+                    <td>
+                        <strong>${escapeHTML(isAuto ? "Auto Save" : "JSON Execution")}</strong>
+                        <small>${escapeHTML(activity)}</small>
+                    </td>
+                    <td>${escapeHTML((r.project || "-").split(/[\\/]/).pop())}</td>
+                    <td>${statusBadge(r.status)}</td>
+                    <td>${escapeHTML(duration)}</td>
+                    <td><button class="small-action" data-detail="${index}">DETAIL</button></td>
+                </tr>`;
+        }).join("");
+
+        pageShell("Execution History", "Monitor all editing activities and MCP executions.", `
+            <div class="stats-grid">
+                <div class="stat-card"><span>TOTAL ACTIVITIES</span><strong>${records.length}</strong></div>
+                <div class="stat-card"><span>SUCCESSFUL</span><strong class="good-text">${successful}</strong></div>
+                <div class="stat-card"><span>FAILED</span><strong class="bad-text">${failed}</strong></div>
+            </div>
+
+            <div class="panel ui-panel">
+                <div class="toolbar">
+                    <input id="historySearch" class="ui-input" placeholder="Search project or activity...">
+                    <select id="historyFilter" class="ui-input">
+                        <option value="all">All statuses</option>
+                        <option value="success">Success</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                    <button id="historyRefresh" class="primary-action">↻ Refresh</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>DATE & TIME</th>
+                                <th>ACTIVITY</th>
+                                <th>PROJECT</th>
+                                <th>STATUS</th>
+                                <th>DURATION</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyRows">
+                            ${rows || '<tr><td colspan="6" class="empty-state">No activity recorded yet.</td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+                <div id="historyDetail" class="detail-box" style="display:none"></div>
+            </div>
+        `);
+
+        document.getElementById("historyRefresh").onclick = renderHistory;
+
+        const filterRows = () => {
+            const search = document.getElementById("historySearch").value.toLowerCase();
+            const filter = document.getElementById("historyFilter").value;
+
+            document.querySelectorAll("#historyRows tr[data-status]").forEach(row => {
+                const matchesSearch = row.dataset.search.includes(search);
+                const matchesStatus = filter === "all" ||
+                    (filter === "failed" ? row.dataset.status !== "success" : row.dataset.status === filter);
+
+                row.style.display = matchesSearch && matchesStatus ? "" : "none";
+            });
+        };
+
+        document.getElementById("historySearch").oninput = filterRows;
+        document.getElementById("historyFilter").onchange = filterRows;
+
+        document.querySelectorAll("[data-detail]").forEach(button => {
+            button.onclick = () => {
+                const record = records[Number(button.dataset.detail)];
+                const box = document.getElementById("historyDetail");
+
+                box.style.display = "block";
+                renderHistoryDetail(box, record);
+                box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            };
+        });
+
+    } catch (error) {
+        pageShell("Execution History", "Unable to retrieve activity records.",
+            `<div class="empty-state">${escapeHTML(error.message)}</div>`);
+    }
+}
+
+function configCard(title, description, object) {
+    const rows = Object.entries(object || {}).map(([key, value]) => {
+        const display = Array.isArray(value)
+            ? value.join(", ")
+            : typeof value === "boolean"
+                ? (value ? "Enabled" : "Disabled")
+                : String(value);
+
+        return `<div class="config-row">
+            <span>${escapeHTML(key.replaceAll("_", " "))}</span>
+            <strong>${escapeHTML(display)}</strong>
+        </div>`;
+    }).join("");
+
+    return `<div class="panel ui-panel config-card">
+        <h3>${escapeHTML(title)}</h3>
+        <p>${escapeHTML(description)}</p>
+        ${rows}
+    </div>`;
+}
+
+async function renderConfiguration() {
+    pageShell("Configuration", "Application and connection settings.",
+        `<div class="loading-state">Loading configuration...</div>`);
+
+    try {
+        const response = await fetch("/api/config");
+        if (!response.ok) throw new Error("Unable to load configuration.");
+
+        const config = await response.json();
+
+        pageShell("Configuration", "Application and connection settings.", `
+            <div class="config-grid">
+                ${configCard("Application", "Application identity and version.", config.application)}
+                ${configCard("Server", "Local web server settings.", config.server)}
+                ${configCard("Concat Engine", "Concat MCP executable and runtime.", {
+                    executable: config.concat?.executable,
+                    arguments: config.concat?.arguments,
+                    working_directory: config.concat?.working_directory
+                })}
+                ${configCard("Security", "Execution permissions and allowed locations.", config.security)}
+            </div>
+            <div class="notice-box">
+                <strong>Read-only configuration</strong>
+                <p>These values are currently displayed from the active backend configuration. Editing and saving settings will be implemented separately.</p>
+            </div>
+        `);
+
+    } catch (error) {
+        pageShell("Configuration", "Unable to retrieve settings.",
+            `<div class="empty-state">${escapeHTML(error.message)}</div>`);
+    }
+}
+
+function toolCategory(name) {
+    if (/project|concat_version/.test(name)) return "Project";
+    if (/clip|timeline|track|media/.test(name)) return "Timeline & Media";
+    if (/title|caption|shape/.test(name)) return "Text & Graphics";
+    if (/effect|keyframe|mask|stabilize|transform|speed/.test(name)) return "Effects";
+    if (/export|preview|frame/.test(name)) return "Export & Preview";
+    if (/template/.test(name)) return "Templates";
+    return "Other";
+}
+
+async function renderTools() {
+    pageShell("MCP Tools", "Explore and inspect available Concat MCP capabilities.",
+        `<div class="loading-state">Loading MCP tools...</div>`);
+
+    try {
+        const response = await fetch("/api/tools");
+        if (!response.ok) throw new Error("Unable to load MCP tools.");
+
+        const data = await response.json();
+        const tools = data.tools || [];
+
+        const categories = [...new Set(tools.map(t => toolCategory(t.name)))];
+
+        pageShell("MCP Tools", "Explore and inspect available Concat MCP capabilities.", `
+            <div class="stats-grid">
+                <div class="stat-card"><span>AVAILABLE TOOLS</span><strong>${tools.length}</strong></div>
+                <div class="stat-card"><span>CATEGORIES</span><strong>${categories.length}</strong></div>
+                <div class="stat-card"><span>CONNECTION</span><strong class="good-text">CONNECTED</strong></div>
+            </div>
+
+            <div class="panel ui-panel">
+                <div class="toolbar">
+                    <input id="toolSearch" class="ui-input" placeholder="Search tools or descriptions...">
+                    <select id="toolCategory" class="ui-input">
+                        <option value="all">All categories</option>
+                        ${categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("")}
+                    </select>
+                </div>
+
+                <div class="tool-layout">
+                    <div id="toolList" class="tool-list"></div>
+                    <div id="toolDetail" class="tool-detail">
+                        <div class="empty-state">Select a tool to inspect its parameters.</div>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const list = document.getElementById("toolList");
+        const detail = document.getElementById("toolDetail");
+
+        function showTool(tool) {
+            const schema = tool.inputSchema || {};
+            const properties = schema.properties || {};
+            const required = schema.required || [];
+
+            const mutatingTools = [
+                "project_set_video","edit_apply","clip_add",
+                "clips_add_sequence","clip_trim","clips_split",
+                "clips_move","clips_move_to_new_lane","clips_remove",
+                "clip_update","clip_masks","mask_key_set",
+                "clip_stabilize","timeline_background","timeline_linkage",
+                "clip_transform","clip_speed","title_add",
+                "title_style_words","title_clear_word_styles",
+                "captions_add","keyframe_set","keyframe_clear",
+                "effect_layer_add","effect_key_set","track_add",
+                "template_instantiate"
+            ];
+
+            const isMutating = mutatingTools.includes(tool.name);
+
+            function placeholder(prop) {
+                const type = prop.type;
+
+                if (type === "string") return "";
+                if (type === "number" || type === "integer") return 0;
+                if (type === "boolean") return false;
+                if (type === "array") return [];
+                if (type === "object") return {};
+                return null;
+            }
+
+            const exampleArguments = {};
+
+            required.forEach(key => {
+                if (properties[key]) {
+                    exampleArguments[key] = placeholder(properties[key]);
+                }
+            });
+
+            const parameterRows = Object.entries(properties).map(([name, prop]) => {
+                const isRequired = required.includes(name);
+
+                const constraints = [];
+
+                if (prop.enum) {
+                    constraints.push("Allowed: " + prop.enum.join(", "));
+                }
+
+                if (prop.minimum !== undefined) {
+                    constraints.push("Minimum: " + prop.minimum);
+                }
+
+                if (prop.maximum !== undefined) {
+                    constraints.push("Maximum: " + prop.maximum);
+                }
+
+                if (prop.default !== undefined) {
+                    constraints.push("Default: " + JSON.stringify(prop.default));
+                }
+
+                return `
+                    <div class="parameter-card">
+                        <div class="parameter-heading">
+                            <strong>${escapeHTML(name)}</strong>
+                            <span class="parameter-type">${escapeHTML(prop.type || "any")}</span>
+                            <span class="parameter-required ${isRequired ? "required" : "optional"}">
+                                ${isRequired ? "REQUIRED" : "OPTIONAL"}
+                            </span>
+                        </div>
+                        <p>${escapeHTML(prop.description || "No description available.")}</p>
+                        ${constraints.length ? `
+                            <div class="parameter-constraints">
+                                ${constraints.map(x => `<span>${escapeHTML(x)}</span>`).join("")}
+                            </div>
+                        ` : ""}
+                    </div>
+                `;
+            }).join("");
+
+            detail.innerHTML = `
+                <div class="tool-detail-head">
+                    <span class="category-tag">${escapeHTML(toolCategory(tool.name))}</span>
+                    <h2>${escapeHTML(tool.name)}</h2>
+                    <p>${escapeHTML(tool.description || "No description available.")}</p>
+                    <span class="operation-badge ${isMutating ? "modifying" : "readonly"}">
+                        ${isMutating ? "PROJECT MODIFICATION" : "READ / NON-MODIFYING"}
+                    </span>
+                </div>
+
+                <div class="parameter-summary">
+                    <div><strong>${Object.keys(properties).length}</strong><span>Parameters</span></div>
+                    <div><strong>${required.length}</strong><span>Required</span></div>
+                    <div><strong>${Object.keys(properties).length - required.length}</strong><span>Optional</span></div>
+                </div>
+
+                <h3>Input Parameters</h3>
+
+                <div class="parameter-list">
+                    ${parameterRows || '<div class="empty-state">This tool has no input parameters.</div>'}
+                </div>
+
+                <h3>Example JSON</h3>
+                <pre class="schema-box" id="toolExample"></pre>
+
+                <div class="toolbar">
+                    <button id="copyToolExample" class="primary-action">COPY EXAMPLE JSON</button>
+                    <button id="copyToolSchema" class="small-action">COPY FULL SCHEMA</button>
+                </div>
+            `;
+
+            const example = {
+                tool: tool.name,
+                arguments: exampleArguments
+            };
+
+            document.getElementById("toolExample").textContent =
+                JSON.stringify(example, null, 2);
+
+            document.getElementById("copyToolExample").onclick = async () => {
+                await navigator.clipboard.writeText(JSON.stringify(example, null, 2));
+                log("Example JSON copied: " + tool.name);
+            };
+
+            document.getElementById("copyToolSchema").onclick = async () => {
+                await navigator.clipboard.writeText(JSON.stringify(schema, null, 2));
+                log("Full schema copied: " + tool.name);
+            };
+        }
+        function filterTools() {
+            const search = document.getElementById("toolSearch").value.toLowerCase();
+            const category = document.getElementById("toolCategory").value;
+
+            const filtered = tools.filter(tool => {
+                const matchesSearch =
+                    tool.name.toLowerCase().includes(search) ||
+                    (tool.description || "").toLowerCase().includes(search);
+
+                return matchesSearch &&
+                    (category === "all" || toolCategory(tool.name) === category);
+            });
+
+            list.innerHTML = filtered.map(tool => `
+                <button class="tool-item" data-tool="${escapeHTML(tool.name)}">
+                    <strong>${escapeHTML(tool.name)}</strong>
+                    <span>${escapeHTML(toolCategory(tool.name))}</span>
+                </button>
+            `).join("") || '<div class="empty-state">No matching tools.</div>';
+
+            list.querySelectorAll("[data-tool]").forEach(button => {
+                button.onclick = () => {
+                    const selected = tools.find(t => t.name === button.dataset.tool);
+                    list.querySelectorAll(".tool-item").forEach(x => x.classList.remove("selected"));
+                    button.classList.add("selected");
+                    showTool(selected);
+                };
+            });
+        }
+
+        document.getElementById("toolSearch").oninput = filterTools;
+        document.getElementById("toolCategory").onchange = filterTools;
+
+        filterTools();
+
+    } catch (error) {
+        pageShell("MCP Tools", "Unable to retrieve tools.",
+            `<div class="empty-state">${escapeHTML(error.message)}</div>`);
+    }
+}
+
+async function navigateTo(page) {
+    navItems.forEach(item => {
+        item.classList.toggle("active", item.dataset.page === page);
+    });
+
+    secondaryPage.style.display = "none";
+
+    if (page === "dashboard") {
+        pageTitle.textContent = "Dashboard";
+        pageCards.style.display = "";
+        pageWorkspace.style.display = "";
+        workspaceLeft.style.display = "";
+        workspaceRight.style.display = "";
+        pageWorkspace.style.gridTemplateColumns = "";
+        return;
+    }
+
+    if (page === "editor") {
+        pageTitle.textContent = "JSON Editor";
+        pageCards.style.display = "none";
+        pageWorkspace.style.display = "grid";
+        pageWorkspace.style.gridTemplateColumns = "1fr";
+        workspaceLeft.style.display = "";
+        workspaceRight.style.display = "none";
+        return;
+    }
+
+    pageCards.style.display = "none";
+    pageWorkspace.style.display = "none";
+
+    if (page === "history") return renderHistory();
+    if (page === "configuration") return renderConfiguration();
+    if (page === "tools") return renderTools();
+}
+
+navItems.forEach(item => {
+    item.addEventListener("click", () => {
+        navigateTo(item.dataset.page);
+    });
+});
+checkStatus();
+checkAutoSave();
+
+setInterval(checkStatus, 10000);
+setInterval(checkAutoSave, 5000);
+
+/* ===== V0.4.0 PROGRESS ENGINE UI ===== */
+
+function showToast(message, type = "success") {
+    const container = document.getElementById("toastContainer");
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    toast.className = "toast-message " + type;
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    setTimeout(() => toast.remove(), 3500);
+}
+
+function formatElapsed(seconds) {
+    seconds = Math.max(0, Math.floor(seconds || 0));
+    return String(Math.floor(seconds / 60)).padStart(2, "0") +
+        ":" + String(seconds % 60).padStart(2, "0");
+}
+
+/* ===== V0.4.1 ACTION DETAIL & RESULT VIEWER ===== */
+
+const expandedActions = new Set();
+let trackerSignature = "";
+
+function makeEl(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) element.textContent = text;
+    return element;
+}
+
+function formatDateTime(value) {
+    if (!value) return "-";
+    const date = new Date(value);
+    return isNaN(date) ? String(value) : date.toLocaleString();
+}
+
+function prettyText(text) {
+    const trimmed = String(text).trim();
+
+    if (/^[\[{]/.test(trimmed)) {
+        try {
+            return JSON.stringify(JSON.parse(trimmed), null, 2);
+        } catch (error) {
+            /* bukan JSON valid: tampilkan apa adanya */
+        }
+    }
+
+    return String(text);
+}
+
+/* Hasil dari executor: {isError, content:[...], structuredContent?}.
+   Data lama di history berupa string. Keduanya didukung. */
+function resultBlocks(result) {
+    if (result === null || result === undefined) return [];
+
+    if (typeof result === "string") {
+        return [{label: "Result", text: prettyText(result)}];
+    }
+
+    const blocks = [];
+
+    if (Array.isArray(result.content)) {
+        result.content.forEach((block, i) => {
+            const type = block && block.type ? block.type : "unknown";
+            const label = result.content.length > 1
+                ? "Content " + (i + 1) + " (" + type + ")"
+                : "Content (" + type + ")";
+
+            if (block && block.type === "text" && typeof block.text === "string") {
+                blocks.push({label, text: prettyText(block.text)});
+            } else {
+                blocks.push({label, text: JSON.stringify(block, null, 2)});
+            }
+        });
+
+        if (result.structuredContent !== undefined && result.structuredContent !== null) {
+            blocks.push({
+                label: "Structured content",
+                text: JSON.stringify(result.structuredContent, null, 2)
+            });
+        }
+    } else {
+        blocks.push({label: "Result", text: JSON.stringify(result, null, 2)});
+    }
+
+    return blocks;
+}
+
+function resultToText(result) {
+    return resultBlocks(result).map(block => block.text).join("\n\n");
+}
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch (error) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+
+        area.remove();
+        return ok;
+    }
+}
+
+function buildActionDetail(action) {
+    const box = makeEl("div", "action-detail");
+    const status = String(action.status || "unknown");
+
+    const meta = makeEl("div", "detail-meta");
+    [
+        ["Tool", action.tool],
+        ["Status", status.toUpperCase()],
+        ["Started", formatDateTime(action.started_at)],
+        ["Finished", formatDateTime(action.finished_at)],
+        ["Duration", action.duration_seconds !== null && action.duration_seconds !== undefined
+            ? action.duration_seconds + " s" : "-"]
+    ].forEach(([label, value]) => {
+        const cell = makeEl("div", "detail-meta-cell");
+        cell.append(makeEl("span", null, label), makeEl("strong", null, value));
+        meta.appendChild(cell);
+    });
+    box.appendChild(meta);
+
+    if (action.error) {
+        box.appendChild(makeEl("div", "detail-section-head error", "ERROR"));
+        box.appendChild(makeEl("pre", "result-scroll result-error", String(action.error)));
+    }
+
+    const blocks = resultBlocks(action.result);
+
+    if (blocks.length) {
+        const head = makeEl("div", "detail-section-head");
+        head.appendChild(makeEl("span", null, "RESULT"));
+
+        const copyBtn = makeEl("button", "secondary copy-result-btn", "COPY RESULT");
+        copyBtn.type = "button";
+        copyBtn.addEventListener("click", async event => {
+            event.stopPropagation();
+            const ok = await copyText(resultToText(action.result));
+            showToast(ok ? "Hasil disalin: " + action.tool : "Gagal menyalin hasil",
+                      ok ? "success" : "error");
+        });
+        head.appendChild(copyBtn);
+        box.appendChild(head);
+
+        blocks.forEach(block => {
+            if (blocks.length > 1) {
+                box.appendChild(makeEl("div", "detail-block-label", block.label));
+            }
+            box.appendChild(makeEl("pre", "result-scroll", block.text));
+        });
+    } else {
+        let note;
+
+        if (action.result !== null && action.result !== undefined) {
+            note = "Tool mengembalikan hasil kosong.";
+        } else if (status === "pending") {
+            note = "Action belum dijalankan.";
+        } else if (status === "running") {
+            note = "Action sedang berjalan. Hasil muncul setelah selesai.";
+        } else if (status === "failed") {
+            note = "Tidak ada hasil dari tool untuk action ini.";
+        } else {
+            note = "Hasil tidak tersimpan untuk action ini (data lama).";
+        }
+
+        box.appendChild(makeEl("div", "detail-note", note));
+    }
+
+    return box;
+}
+
+function buildActionItem(action, key, expandedSet) {
+    const status = String(action.status || "unknown");
+    const item = makeEl("div", "action-item");
+
+    const row = makeEl("div", "action-row action-row-click");
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+
+    const name = makeEl("span", "action-name", action.index + ". " + action.tool);
+    const right = makeEl("span", "action-right");
+    const state = makeEl("span", "action-state " + status, status.toUpperCase());
+    const toggleBtn = makeEl("button", "detail-toggle", "DETAIL");
+    toggleBtn.type = "button";
+
+    right.append(state, toggleBtn);
+    row.append(name, right);
+
+    const detail = buildActionDetail(action);
+    let open = expandedSet.has(key);
+
+    const apply = () => {
+        detail.hidden = !open;
+        toggleBtn.textContent = open ? "HIDE" : "DETAIL";
+        row.setAttribute("aria-expanded", String(open));
+        item.classList.toggle("open", open);
+    };
+
+    const toggle = () => {
+        open = !open;
+        if (open) expandedSet.add(key); else expandedSet.delete(key);
+        apply();
+    };
+
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", event => {
+        if ((event.key === "Enter" || event.key === " ") && event.target === row) {
+            event.preventDefault();
+            toggle();
+        }
+    });
+
+    apply();
+    item.append(row, detail);
+    return item;
+}
+
+/* Gabungkan actions_detail (format baru) dengan results (format lama). */
+function historyActions(record) {
+    const detail = Array.isArray(record.actions_detail) ? record.actions_detail : [];
+    const legacy = Array.isArray(record.results) ? record.results : [];
+    const count = Math.max(detail.length, legacy.length);
+    const merged = [];
+
+    for (let i = 0; i < count; i++) {
+        const d = detail[i] || {};
+        const l = legacy[i] || {};
+
+        merged.push({
+            index: d.index ?? i + 1,
+            tool: d.tool || l.tool || "unknown",
+            status: d.status || l.status || "unknown",
+            started_at: d.started_at ?? null,
+            finished_at: d.finished_at ?? null,
+            duration_seconds: d.duration_seconds ?? null,
+            error: d.error ?? null,
+            result: d.result !== undefined && d.result !== null
+                ? d.result
+                : (l.result !== undefined ? l.result : null)
+        });
+    }
+
+    return merged;
+}
+
+function renderHistoryDetail(box, record) {
+    box.replaceChildren();
+    box.appendChild(makeEl("h3", null, "Activity Details"));
+
+    const actions = record.type === "autosave" ? [] : historyActions(record);
+
+    if (record.error) {
+        box.appendChild(makeEl("div", "detail-section-head error", "EXECUTION ERROR"));
+        box.appendChild(makeEl("pre", "result-scroll result-error", String(record.error)));
+    }
+
+    if (actions.length) {
+        const list = makeEl("div", "action-tracker");
+        const expanded = new Set();
+
+        actions.forEach(action => {
+            list.appendChild(buildActionItem(action, String(action.index), expanded));
+        });
+
+        box.appendChild(list);
+    }
+
+    const raw = makeEl("details", "raw-record");
+    raw.appendChild(makeEl("summary", null, "RAW RECORD (JSON)"));
+    raw.appendChild(makeEl("pre", "result-scroll", JSON.stringify(record, null, 2)));
+    box.appendChild(raw);
+}
+
+function renderExecutionProgress(data) {
+    if (!data) return;
+
+    const percent = Math.max(0, Math.min(100, Number(data.percent) || 0));
+
+    document.getElementById("progressPercent").textContent = percent + "%";
+    document.getElementById("progressFill").style.width = percent + "%";
+
+    document.getElementById("progressCount").textContent =
+        (data.completed_actions || 0) + " / " +
+        (data.total_actions || 0) + " actions";
+
+    document.getElementById("progressTimer").textContent =
+        formatElapsed(data.elapsed_seconds);
+
+    document.getElementById("progressState").textContent =
+        String(data.status || "idle").toUpperCase();
+
+    document.getElementById("progressCurrent").textContent =
+        data.current_action
+            ? "Running: " + data.current_action
+            : data.status === "success"
+                ? "Semua action selesai."
+                : data.status === "failed"
+                    ? "Eksekusi gagal."
+                    : "Menunggu eksekusi...";
+
+    const actions = data.actions || [];
+
+    /* Polling berjalan tiap 700 ms. Bangun ulang daftar hanya jika data
+       action berubah, agar detail yang terbuka dan scroll tidak hilang. */
+    const signature = [data.run_id || ""].concat(actions.map(a => [
+        a.index, a.status, a.finished_at || "",
+        a.error ? 1 : 0, a.result !== null && a.result !== undefined ? 1 : 0
+    ].join(":"))).join("|");
+
+    if (signature === trackerSignature) return;
+    trackerSignature = signature;
+
+    const tracker = document.getElementById("actionTracker");
+    tracker.replaceChildren();
+
+    actions.forEach(action => {
+        tracker.appendChild(buildActionItem(
+            action, (data.run_id || "") + ":" + action.index, expandedActions
+        ));
+    });
+}
+
+async function pollExecutionProgress() {
+    try {
+        const response = await fetch("/api/progress", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) return;
+
+        renderExecutionProgress(await response.json());
+    } catch (error) {
+        console.warn("Progress polling:", error.message);
+    }
+}
+
+function installControlTooltips() {
+    const descriptions = {
+        formatBtn: "Rapikan struktur JSON secara otomatis.",
+        validateBtn: "Periksa format, parameter, dan keamanan JSON.",
+        previewBtn: "Lihat simulasi tindakan sebelum dieksekusi.",
+        executeBtn: "Jalankan rencana editing pada Concat.",
+        clearBtn: "Kosongkan JSON Editor.",
+        saveNowBtn: "Simpan project Concat sekarang."
+    };
+
+    const tooltip = document.createElement("div");
+    tooltip.id = "customTooltip";
+    tooltip.className = "custom-tooltip";
+    document.body.appendChild(tooltip);
+
+    const controls = Object.keys(descriptions);
+
+    controls.forEach(id => {
+        const element = document.getElementById(id);
+        if (!element) return;
+
+        element.dataset.tooltipText = descriptions[id];
+
+        element.addEventListener("mouseenter", () => {
+            tooltip.textContent = descriptions[id];
+            tooltip.classList.add("visible");
+        });
+
+        element.addEventListener("mousemove", event => {
+            const x = Math.min(
+                event.clientX,
+                window.innerWidth - tooltip.offsetWidth - 15
+            );
+
+            tooltip.style.left = Math.max(10, x) + "px";
+            tooltip.style.top = Math.max(10, event.clientY - 42) + "px";
+        });
+
+        element.addEventListener("mouseleave", () => {
+            tooltip.classList.remove("visible");
+        });
+    });
+}
+
+installControlTooltips();
+pollExecutionProgress();
+
+const progressPollingTimer = setInterval(
+    pollExecutionProgress,
+    700
+);
+
+</script>
+
+</body>
+</html>

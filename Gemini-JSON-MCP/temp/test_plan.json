@@ -1,0 +1,17 @@
+{
+  "project": "D:\\Concat-AI\\Test-Project",
+  "actions": [
+    {
+      "tool": "project_open",
+      "arguments": {
+        "path": "D:\\Concat-AI\\Test-Project"
+      }
+    },
+    {
+      "tool": "timeline_read",
+      "arguments": {
+        "path": "D:\\Concat-AI\\Test-Project"
+      }
+    }
+  ]
+}
